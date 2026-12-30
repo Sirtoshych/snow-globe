@@ -1,53 +1,73 @@
 import { createSnow, shake, step } from './snow.js';
+import { createScene } from './scene.js';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(console.error);
 }
 
-const globe = document.querySelector('#globe');
+const button = document.querySelector('#globe');
 const hint = document.querySelector('#hint');
-const [back, front] = [...document.querySelectorAll('canvas')].map((c) => c.getContext('2d'));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Ближайший Новый год: до июля — текущий, после — следующий
-document.querySelector('#year').textContent = new Date(Date.now() + 182 * 864e5).getFullYear();
+// --- Снег и сцена ---
 
-// --- Снег ---
+const snow = createSnow(2500, calm);
+if (!calm) shake(snow, 0.6);
 
-const snow = createSnow(2500);
-if (calm) for (let i = 0; i < 400; i++) step(snow, 1 / 20); // сразу осевший
-else shake(snow, 0.6);
-
-new ResizeObserver(() => {
-  const dpr = Math.min(devicePixelRatio, 2);
-  for (const { canvas } of [back, front]) {
-    canvas.width = globe.clientWidth * dpr;
-    canvas.height = globe.clientHeight * dpr;
-  }
-}).observe(globe);
-
-function draw(ctx, color, visible) {
-  const k = ctx.canvas.width / 400;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  ctx.setTransform(k, 0, 0, k, 0, 0);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  for (const f of snow.flakes) {
-    if (!visible(f)) continue;
-    ctx.moveTo(f.x + f.size, f.y);
-    ctx.arc(f.x, f.y, f.size, 0, 7);
-  }
-  ctx.fill();
+let view;
+try {
+  view = createScene(button.querySelector('canvas'), snow);
+} catch (err) {
+  hint.textContent = 'Не получилось включить 3D: браузеру нужен WebGL';
+  throw err;
 }
 
+let dirty = true;
+new ResizeObserver(() => {
+  view.resize(button.clientWidth, button.clientHeight);
+  dirty = true;
+}).observe(button);
+
+const world = { x: 0, y: -1, z: 0 }; // куда тянет вниз, в осях экрана
+let yaw = 0; // поворот шара пальцем вбок
+let spin = 0; // его скорость, рад/с
+let pitch = 0; // наклон пальцем вверх-вниз, можно перевернуть целиком
+let pitchSpeed = 0;
+let swing = 0; // качание после касания
+let swingSpeed = 0;
+let lean = 0; // лёгкий поворот вслед за наклоном телефона
+
+const down = [];
 let last = performance.now();
 requestAnimationFrame(function frame(now) {
-  step(snow, Math.min(Math.max(now - last, 0) / 1000, 1 / 30));
-  last = now;
-  draw(back, '#dcebf8', (f) => f.z < 0.6);
-  draw(front, '#fff', (f) => f.z >= 0.6);
   requestAnimationFrame(frame);
+  const dt = Math.min(Math.max(now - last, 0) / 1000, 1 / 30);
+  last = now;
+
+  if (!drag) {
+    yaw += spin * dt;
+    spin *= Math.exp(-dt * 2);
+    // Отпустили — шар плавно встаёт на подставку, ближайшим путём
+    const upright = Math.round(pitch / (Math.PI * 2)) * Math.PI * 2;
+    pitchSpeed += (-9 * (pitch - upright) - 6 * pitchSpeed) * dt;
+    pitch += pitchSpeed * dt;
+  }
+  lean += ((calm ? 0 : world.x * 0.35) - lean) * Math.min(1, dt * 5);
+  swingSpeed += (-150 * swing - 7 * swingSpeed) * dt;
+  swing += swingSpeed * dt;
+
+  const turned = dirty || Math.abs(view.globe.rotation.y - yaw - lean) > 1e-4 || Math.abs(view.tilt.rotation.x - pitch) > 1e-4 || Math.abs(view.wobble.rotation.z - swing) > 1e-4;
+  if (turned) {
+    view.globe.rotation.y = yaw + lean;
+    view.tilt.rotation.x = pitch;
+    view.wobble.rotation.z = swing;
+  }
+  view.toGlobe(world.x, world.y, world.z).toArray(down);
+  [snow.gravity.x, snow.gravity.y, snow.gravity.z] = down;
+
+  // Всё замерло — не рисуем, бережём батарею
+  if (step(snow, dt) || turned) view.render(turned);
+  dirty = false;
 });
 
 // --- Тряска телефона ---
@@ -60,10 +80,10 @@ let g = null;
 addEventListener('devicemotion', ({ accelerationIncludingGravity: a }) => {
   if (a?.x == null) return; // на компьютере датчика нет
 
-  // Из осей телефона в оси экрана (y вниз) с учётом поворота
+  // Из осей телефона в оси экрана с учётом поворота
   const angle = ((screen.orientation?.angle ?? 0) * Math.PI) / 180;
   const x = sign * (a.x * Math.cos(angle) - a.y * Math.sin(angle));
-  const y = -sign * (a.x * Math.sin(angle) + a.y * Math.cos(angle));
+  const y = sign * (a.x * Math.sin(angle) + a.y * Math.cos(angle));
   const z = sign * a.z;
 
   if (!g) {
@@ -74,31 +94,70 @@ addEventListener('devicemotion', ({ accelerationIncludingGravity: a }) => {
   g.y += (y - g.y) * 0.1;
   g.z += (z - g.z) * 0.1;
 
-  // Если телефон лежит плашмя, снег всё равно медленно оседает вниз
+  // Телефон обычно держат полулёжа, поэтому наклон от себя ослаблен:
+  // иначе весь снег уезжал бы на заднюю стенку
   const flat = 1 - Math.min(1, Math.hypot(g.x, g.y) / 9.8);
-  snow.gravity.x = g.x / 9.8;
-  snow.gravity.y = g.y / 9.8 + flat * 0.4;
+  world.x = g.x / 9.8;
+  world.y = g.y / 9.8 - flat * 0.4;
+  world.z = (g.z / 9.8) * 0.2;
 
   const force = Math.hypot(x - g.x, y - g.y, z - g.z);
   if (force > SHAKE_FROM) {
-    shake(snow, Math.min((force - SHAKE_FROM) / 100, 0.15), (x - g.x) * 1.5, (y - g.y) * 1.5);
+    const push = view.toGlobe(x - g.x, y - g.y, z - g.z).multiplyScalar(0.007);
+    shake(snow, Math.min((force - SHAKE_FROM) / 100, 0.15), push.x, push.y, push.z);
     hint.textContent = '';
   }
 });
 
-// Касание встряхивает шар на компьютере, а на iPhone ещё и включает датчик:
+// --- Касания: провести — повернуть шар, нажать — встряхнуть ---
+
+let drag = null;
+button.addEventListener('pointerdown', (e) => {
+  drag = { x: e.clientX, y: e.clientY, t: e.timeStamp, path: 0 };
+  spin = pitchSpeed = 0;
+  button.setPointerCapture(e.pointerId);
+});
+button.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  const turn = (dx / button.clientWidth) * 3.5;
+  drag.path += Math.hypot(dx, dy);
+  if (drag.path > 8) {
+    // У перевёрнутого шара ось смотрит вниз: разворачиваем знак, чтобы он шёл за пальцем
+    yaw += Math.cos(pitch) < 0 ? -turn : turn;
+    pitch += (dy / button.clientWidth) * 3.5;
+    spin = (Math.cos(pitch) < 0 ? -turn : turn) / Math.max((e.timeStamp - drag.t) / 1000, 0.008);
+  }
+  drag.x = e.clientX;
+  drag.y = e.clientY;
+  drag.t = e.timeStamp;
+});
+let dragged = false;
+for (const type of ['pointerup', 'pointercancel']) {
+  button.addEventListener(type, (e) => {
+    dragged = drag?.path > 8;
+    if (calm || (drag && e.timeStamp - drag.t > 80)) spin = 0; // палец остановился перед отпусканием
+    drag = null;
+  });
+}
+button.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') yaw -= 0.2;
+  if (e.key === 'ArrowRight') yaw += 0.2;
+  if (e.key === 'ArrowUp') pitchSpeed -= 4;
+  if (e.key === 'ArrowDown') pitchSpeed += 4;
+  if (e.key.startsWith('Arrow')) e.preventDefault();
+});
+
+// Нажатие встряхивает шар на компьютере, а на iPhone ещё и включает датчик:
 // Safari даёт к нему доступ только после нажатия.
 const askPermission = globalThis.DeviceMotionEvent?.requestPermission?.bind(DeviceMotionEvent);
 if (askPermission && matchMedia('(pointer: coarse)').matches) hint.textContent = 'Коснитесь шара, чтобы включить датчик движения';
 
-globe.addEventListener('click', async () => {
+button.addEventListener('click', async (e) => {
+  if (dragged && e.detail) return; // это был поворот, а не нажатие
   shake(snow, 0.8);
-  if (!calm) {
-    globe.animate(
-      { rotate: ['0deg', '-5deg', '4deg', '-2deg', '0deg'] },
-      { duration: 500, easing: 'ease-in-out' },
-    );
-  }
+  if (!calm) swingSpeed += 1.1;
   if (g) return;
   hint.textContent = '';
   if (!askPermission) return;

@@ -6,6 +6,8 @@ const CORE = [
   'style.css',
   'main.js',
   'snow.js',
+  'scene.js',
+  'vendor/three.js',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/192.png',
