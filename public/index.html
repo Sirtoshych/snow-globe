@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102b27">
+  <meta name="description" content="Новогодний снежный шар: потрясите телефон, и пойдёт снег">
+  <title>Снежный шар</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/192.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <main>
+    <button id="globe" type="button" aria-label="Встряхнуть снежный шар">
+      <!-- Небо и холмы -->
+      <svg viewBox="0 0 400 500" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0d2145"/>
+            <stop offset=".5" stop-color="#2f5f8f"/>
+            <stop offset=".78" stop-color="#9cc3dc"/>
+          </linearGradient>
+          <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c3d9ec"/>
+            <stop offset="1" stop-color="#86a9c9"/>
+          </linearGradient>
+          <clipPath id="ball"><circle cx="200" cy="190" r="168"/></clipPath>
+        </defs>
+        <g clip-path="url(#ball)">
+          <path fill="url(#sky)" d="M0 0h400v400H0z"/>
+          <circle cx="272" cy="98" r="19" fill="#fdf1cf"/>
+          <circle cx="272" cy="98" r="34" fill="#fdf1cf" opacity=".14"/>
+          <path fill="#6f9cc0" d="M20 262q55-42 110-14t105-10 145 28v80H20z"/>
+          <path fill="#94b8d5" d="M20 282q70-32 150-10t210-12v90H20z"/>
+          <path fill="url(#ground)" d="M20 311Q200 259 380 311v70H20z"/>
+        </g>
+      </svg>
+      <canvas></canvas>
+      <!-- Фигурки -->
+      <svg viewBox="0 0 400 500" aria-hidden="true">
+        <defs>
+          <g id="fir">
+            <path fill="#5b3a29" d="M-5-12H5V2H-5z"/>
+            <path fill="#174a3c" d="M0-72 38-10Q0 0-38-10z"/>
+            <path fill="#1d5a48" d="M0-98 30-42Q0-32-30-42z"/>
+            <path fill="#25705a" d="M0-122 21-74Q0-66-21-74z"/>
+            <path fill="#f4faff" d="M0-122 10-99Q4-103 0-97-4-103-10-99zM21-74Q0-66-21-74L-17-83Q-10-74-5-80 1-72 7-80 12-75 17-83zM30-42Q0-32-30-42L-25-51Q-17-42-9-49-1-40 8-49 17-42 25-51zM38-10Q0 0-38-10L-32-20Q-23-10-13-18-2-8 9-18 21-10 32-20z"/>
+          </g>
+        </defs>
+        <use href="#fir" transform="translate(118 303) scale(1.05)"/>
+        <use href="#fir" transform="translate(284 300) scale(.8)"/>
+        <ellipse cx="205" cy="313" rx="52" ry="7" fill="#5f86ab" opacity=".45"/>
+        <!-- Пара: справа — с бородой и сумкой через плечо -->
+        <g id="couple" stroke-linecap="round" stroke-linejoin="round">
+          <g fill="none" stroke="#c98f6e" stroke-width="8">
+            <path d="M215 288V307M234 288V307"/>
+            <path d="M250 243Q253 258 243 267"/>
+          </g>
+          <path fill="#f2efe9" d="M208 314q-1-9 7-9 6 0 6 9zM228 314q0-9 6-9 8 0 8 9z"/>
+          <path fill="#6f655f" d="M204 264h40l2 30h-19l-3-14-3 14h-18z"/>
+          <path fill="#c98f6e" d="M214 206h13v13h-13z"/>
+          <path fill="#e9e4da" d="M212 215q9 7 18 0l13 4q8 4 13 26l-11 4-2-7 2 28h-42l-2-46q2-6 11-9z"/>
+          <path fill="none" stroke="#c9c2b5" stroke-width="1.5" d="M243 242l-2-11"/>
+          <path fill="none" stroke="#1d1b20" stroke-width="4" d="M238 218 212 254"/>
+          <path fill="#1d1b20" d="M203 252q8-4 18 0l1 18q-1 6-9 6-10 0-10-6z"/>
+          <g transform="rotate(-9 220 212)">
+            <circle cx="236" cy="197" r="3.5" fill="#c98f6e"/>
+            <path fill="#d9a180" d="M205 190q0-14 15-14t15 14v8q0 16-15 16t-15-16z"/>
+            <path fill="#33231c" d="M204.5 194q3 8 8 8 7-3.5 15 0 5 0 8-8 1 23-15.5 23t-15.5-23z"/>
+            <path fill="none" stroke="#d98f7c" stroke-width="1.8" d="M215 206.500q5 2.5 10-.5"/>
+            <path fill="#5a3a28" d="M203 193q-4-13 4-18-1-4 3-5 1 2 3 1 3-5 8-4 0 2 3 2 5-2 8 2-1 2 2 4 5 6 2 18l-3-1q0-8-4-10-10 3-20 0-3 3-3 11z"/>
+            <path fill="#17161b" d="M206 189h12.500q1 9-6 9t-6.5-9zM221.5 189H234q.5 9-6.5 9t-6-9z"/>
+            <path fill="none" stroke="#17161b" stroke-width="1.6" d="M205 189.500h30"/>
+            <path fill="none" stroke="#fff" stroke-width="1.2" opacity=".45" d="M208.5 191.500l2.5 3M224 191.500l2.5 3"/>
+          </g>
+          <!-- Слева — в чёрной косынке -->
+          <path fill="#2b1d18" d="M173 205q-9 14-12 30-5 14-17 22 12-2 17-9-2 9-9 15 14-4 20-20h24q3-20-3-36z"/>
+          <path fill="none" stroke="#2b1d18" stroke-width="1.3" d="M170 215q-14 4-24 0M167 225q-13 10-26 9M164 236q-10 9-21 9"/>
+          <path fill="none" stroke="#6f94ba" stroke-width="11" d="M176 280V304M189 280V304"/>
+          <path fill="#f2efe9" d="M168 314q0-8 7-8t7 8zM184 314q0-8 7-8t7 8z"/>
+          <path fill="#d9a180" d="M180 224h10v11h-10z"/>
+          <path fill="#1b1a1f" d="M178 232q7 5 14 0 9 2 12 9l3 20-9 2 1 22h-38q-1-28 6-44 3-7 11-9z"/>
+          <path fill="none" stroke="#d9a180" stroke-width="6.5" d="M199 262 197 281M167 261 166 281"/>
+          <g transform="rotate(9 186 230)">
+            <path fill="#d9a180" d="M172 210q0-13 13-13t13 13v6q0 14-13 14t-13-14z"/>
+            <path fill="#2b1d18" d="M171 221q-4-22 12-24-8 6-9 26l1 10-4 4zM199 221q2-20-11-24 7 7 8 24l-1 12 4 4z"/>
+            <path fill="#1b1a1f" d="M170 210q-1-14 6-17l5-10q7 4 9 9 11 4 10 18-5-10-15-11-11 1-15 11z"/>
+            <path fill="none" stroke="#4a4852" stroke-width="1.2" d="M173 203q4-7 12-8 8 1 12 8"/>
+            <circle cx="179.5" cy="212" r="5.6" fill="#2a1a16"/>
+            <circle cx="191.5" cy="212" r="5.6" fill="#2a1a16"/>
+            <path fill="none" stroke="#2a1a16" stroke-width="1.6" d="M172 210.500h27"/>
+            <path fill="none" stroke="#fff" stroke-width="1.2" opacity=".45" d="M177 210l2 2.500M189 210l2 2.5"/>
+            <path fill="none" stroke="#a9483f" stroke-width="1.8" d="M181 221.500q4.5 4 9 0"/>
+          </g>
+        </g>
+      </svg>
+      <canvas></canvas>
+      <!-- Стекло и подставка -->
+      <svg viewBox="0 0 400 500" aria-hidden="true">
+        <defs>
+          <radialGradient id="glass">
+            <stop offset=".72" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".93" stop-color="#cfe8f7" stop-opacity=".16"/>
+            <stop offset="1" stop-color="#eaf7ff" stop-opacity=".55"/>
+          </radialGradient>
+          <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#4d1518"/>
+            <stop offset=".3" stop-color="#a5353a"/>
+            <stop offset=".6" stop-color="#7d2327"/>
+            <stop offset="1" stop-color="#3d1013"/>
+          </linearGradient>
+          <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#7b5a24"/>
+            <stop offset=".3" stop-color="#f3d892"/>
+            <stop offset=".6" stop-color="#c0934a"/>
+            <stop offset="1" stop-color="#6a4a1c"/>
+          </linearGradient>
+          <filter id="soft" x="-100%" y="-150%" width="300%" height="400%"><feGaussianBlur stdDeviation="3"/></filter>
+          <filter id="shadow" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <circle cx="200" cy="190" r="170" fill="url(#glass)"/>
+        <path d="M66 172A136 136 0 0 1 148 64" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".5" filter="url(#soft)"/>
+        <ellipse cx="172" cy="55" rx="9" ry="5" transform="rotate(-18 172 55)" fill="#fff" opacity=".55" filter="url(#soft)"/>
+        <path d="M338 226A143 143 0 0 1 300 293" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".32" filter="url(#soft)"/>
+        <ellipse cx="200" cy="466" rx="150" ry="13" fill="#000" opacity=".5" filter="url(#shadow)"/>
+        <path d="M88 334Q200 362 312 334L336 440Q200 480 64 440z" fill="url(#wood)"/>
+        <path d="M84 326Q200 354 316 326L319 341Q200 370 81 341z" fill="url(#brass)"/>
+        <path d="M61 434Q200 474 339 434L343 452Q200 494 57 452z" fill="url(#brass)"/>
+        <text id="year" x="200" y="422" text-anchor="middle" fill="#f0d08a">2027</text>
+      </svg>
+    </button>
+    <p id="hint" role="status">Коснитесь шара</p>
+  </main>
+</body>
+</html>
