@@ -48,3 +48,112 @@ main {
   text-align: center;
   text-wrap: balance;
 }
+
+/* Записка: лист сложен вчетверо. Сначала вбок открывается правая половина, потом вверх — верхняя */
+#note {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(6 22 19 / 0.8);
+  opacity: 0;
+  transition: opacity 0.3s 0.9s, display 1.2s allow-discrete, overlay 1.2s allow-discrete;
+}
+
+#note::backdrop {
+  background: none;
+}
+
+#note button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: 1400px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheet {
+  position: relative;
+  width: min(94vw, 760px, 110dvh);
+  aspect-ratio: 992 / 778;
+  /* Видимая часть всё время по центру: вбок лист едет вместе с правой половиной, вниз — с верхней */
+  transform: translateX(25%) scale(0.8);
+  translate: 0 -25%;
+}
+
+.sheet, .half, .part {
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 0.6s ease-in-out, translate 0.6s ease-in-out;
+}
+
+.half {
+  position: absolute;
+  inset: 0 50% 0 0;
+}
+
+.right {
+  inset: 0 0 0 50%;
+  transform-origin: left; /* сдвиг по Z держит слои врозь, иначе у сгиба просвечивает картинка */
+  transform: translateZ(6px) rotateY(-177deg);
+}
+
+.sheet { transition-delay: 0.5s, 0s; }
+.right { transition-delay: 0.5s; }
+
+.part {
+  position: absolute;
+  inset: 50% 0 0;
+  background: #f6f1e6; /* изнанка листа */
+}
+
+.top {
+  inset: 0 0 50%;
+  transform-origin: bottom;
+  transform: translateZ(2px) rotateX(-179deg);
+}
+
+.part::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateZ(0.5px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Тень у сгибов поверх четверти картинки */
+  background:
+    linear-gradient(to var(--fold-x, right), transparent 94%, rgb(0 0 0 / 0.07)),
+    linear-gradient(to var(--fold-y, top), transparent 94%, rgb(0 0 0 / 0.07)),
+    url(gift.png) var(--x, 0) var(--y, 100%) / 200% 200%;
+}
+
+.right .part { --x: 100%; --fold-x: left; }
+.part.top { --y: 0; --fold-y: bottom; }
+
+#note[open] { opacity: 1; transition-delay: 0s; }
+#note[open] :is(.sheet, .right, .top) { transform: none; translate: none; }
+#note[open] .right { transition-delay: 0.25s; }
+#note[open] .top { transition-delay: 0.75s; }
+#note[open] .sheet { transition-delay: 0.25s, 0.75s; }
+
+@starting-style {
+  #note[open] { opacity: 0; }
+  #note[open] .sheet { transform: translateX(25%) scale(0.8); translate: 0 -25%; }
+  #note[open] .right { transform: translateZ(6px) rotateY(-177deg); }
+  #note[open] .top { transform: translateZ(2px) rotateX(-179deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #note, #note * { transition: none !important; }
+}

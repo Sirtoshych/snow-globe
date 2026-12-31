@@ -7,6 +7,7 @@ if ('serviceWorker' in navigator) {
 
 const button = document.querySelector('#globe');
 const hint = document.querySelector('#hint');
+const note = document.querySelector('#note');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // --- Снег и сцена ---
@@ -33,6 +34,9 @@ let yaw = 0; // поворот шара пальцем вбок
 let spin = 0; // его скорость, рад/с
 let pitch = 0; // наклон пальцем вверх-вниз, можно перевернуть целиком
 let pitchSpeed = 0;
+const PEEK = -1.8; // наклон, при котором дно с запиской смотрит на зрителя
+const bottomShown = () => Math.cos(pitch - PEEK) > 0.7;
+let hintBefore = null; // подсказка, которую на время сменила записка
 let swing = 0; // качание после касания
 let swingSpeed = 0;
 let lean = 0; // лёгкий поворот вслед за наклоном телефона
@@ -47,10 +51,20 @@ requestAnimationFrame(function frame(now) {
   if (!drag) {
     yaw += spin * dt;
     spin *= Math.exp(-dt * 2);
-    // Отпустили — шар плавно встаёт на подставку, ближайшим путём
-    const upright = Math.round(pitch / (Math.PI * 2)) * Math.PI * 2;
-    pitchSpeed += (-9 * (pitch - upright) - 6 * pitchSpeed) * dt;
+    // Отпустили — шар плавно встаёт на подставку ближайшим путём, а повёрнутый дном к зрителю так и остаётся
+    const pose = bottomShown() ? PEEK : 0;
+    const rest = pose + Math.round((pitch - pose) / (Math.PI * 2)) * Math.PI * 2;
+    pitchSpeed += (-9 * (pitch - rest) - 6 * pitchSpeed) * dt;
     pitch += pitchSpeed * dt;
+  }
+  if (bottomShown() !== (hintBefore !== null)) {
+    if (hintBefore === null) {
+      hintBefore = hint.textContent;
+      hint.textContent = 'Нажмите на записку';
+    } else {
+      hint.textContent = hintBefore;
+      hintBefore = null;
+    }
   }
   lean += ((calm ? 0 : world.x * 0.35) - lean) * Math.min(1, dt * 5);
   swingSpeed += (-150 * swing - 7 * swingSpeed) * dt;
@@ -156,6 +170,7 @@ if (askPermission && matchMedia('(pointer: coarse)').matches) hint.textContent =
 
 button.addEventListener('click', async (e) => {
   if (dragged && e.detail) return; // это был поворот, а не нажатие
+  if (bottomShown()) return note.showModal();
   shake(snow, 0.8);
   if (!calm) swingSpeed += 1.1;
   if (g) return;

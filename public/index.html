@@ -15,10 +15,20 @@
 </head>
 <body>
   <main>
-    <button id="globe" type="button" aria-label="Снежный шар с парой внутри и надписью «Поздравляю с новым годом!». Нажмите, чтобы встряхнуть">
+    <button id="globe" type="button" aria-label="Снежный шар с парой и котом в новогодних шапках, подарками под ёлкой и надписью «Поздравляю с новым годом!». Нажмите, чтобы встряхнуть. Под подставкой записка: переверните шар стрелкой вверх и нажмите">
       <canvas></canvas>
     </button>
     <p id="hint" role="status">Коснитесь шара</p>
   </main>
+  <dialog id="note" aria-label="Записка">
+    <form method="dialog">
+      <button aria-label="Подарочная карта Media Expert «Dla gracza» на 100, действует до 31.12.2029. Нажмите, чтобы сложить">
+        <span class="sheet">
+          <span class="half"><span class="part"></span><span class="part top"></span></span>
+          <span class="half right"><span class="part"></span><span class="part top"></span></span>
+        </span>
+      </button>
+    </form>
+  </dialog>
 </body>
 </html>

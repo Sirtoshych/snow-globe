@@ -8,6 +8,7 @@ const CORE = [
   'snow.js',
   'scene.js',
   'vendor/three.js',
+  'gift.png',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/192.png',
